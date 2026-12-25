@@ -4,37 +4,43 @@
 
 Votação secreta. Vergonha pública.
 
-## Produto
-Plataforma brasileira de premiações divertidas entre amigos, responsiva para celular e computador, inspirada na simplicidade do Cravada e no humor de jogos de festa. Identidade própria: troféu dourado, roxo escuro e estética de premiação.
+## MVP gratuito
+Site responsivo de premiações entre amigos e familiares. Sem pagamentos, planos premium, cadastro tradicional ou API de WhatsApp. Prioridade: lançar antes do Réveillon de 2026.
 
-## Regras e fluxo
-- Organizador cria evento, escolhe categorias prontas ou personalizadas e compartilha convite pelo WhatsApp.
-- Participantes entram com nome e identificação simplificada. Proposta: lista de convidados aprovada antes da votação, para garantir que todos possam receber votos.
-- Um voto por participante por categoria; proposta: permitir abstenção, impedir voto em si mesmo e permitir revisão até o encerramento.
-- Votos individuais privados; resultados agregados somente após o prazo. Empates geram vencedores conjuntos.
-- Campanha inaugural: 31/12/2026 às 20h, horário de Brasília. Eventos permanentes com data configurável.
-- Gratuito: até 10 participantes, resultado disponível ao organizador e compartilhável via WhatsApp.
-- Premium: R$ 9,90 por evento, mais de 10 participantes (limite a definir), certificados PDF/imagem e distribuição dos resultados aos participantes que autorizarem notificações.
+## Fluxo
+1. Criar evento com nome, prazo e modo de jogo.
+2. Selecionar perguntas prontas ou personalizadas e cadastrar participantes.
+3. Compartilhar convites individuais pelo WhatsApp, manualmente.
+4. Votar em segredo, uma escolha por categoria, sem votar em si mesmo. Permitir pular e revisar até o prazo.
+5. Revelar resultados agregados após encerramento, com cerimônia simples e cards compartilháveis. Empates: vencedores conjuntos; sem votos: inconclusivo.
 
-## Catálogo
-Meta inicial: 100 perguntas originais em seis pacotes temáticos. Exemplos: quem chega mais atrasado, quem ri de tudo, quem cairia em um golpe, quem sobreviveria ao apocalipse, quem passaria vergonha em público. Evitar categorias discriminatórias e exposição de informações sensíveis; permitir denúncia e remoção.
+Proposta inicial: até 50 participantes por evento. Campanha de Réveillon: 31/12/2026 às 20h de Brasília como opção predefinida; outros eventos com prazo configurável. Limites e regras ajustáveis após testes.
 
-## Arquitetura proposta
-Next.js, TypeScript, Tailwind CSS, Supabase/PostgreSQL, Vercel, Mercado Pago e WhatsApp Cloud API. Integrações externas ainda não configuradas. Verificar custos e condições comerciais antes do lançamento.
+## Modos
+- Família: perguntas leves para todas as idades.
+- Resenha: humor entre amigos.
+- Sem Filtro (18+): humor ácido sem exposição íntima ou discriminação.
+- Retrospectiva 2026: especial de fim de ano.
+- Personalizado: misturar e criar perguntas.
 
-## Segurança e privacidade
-Autorização no servidor, políticas RLS, convites aleatórios, restrições de unicidade dos votos, validação do prazo no servidor, controle de abuso, consentimento para notificações, minimização de dados pessoais e exclusão de eventos. Não expor telefones ou chaves privadas. Confirmar pagamentos via webhook autenticado e idempotente. Não tratar número digitado como identidade verificada.
+Começar com 15 perguntas originais por modo predefinido (60 no total), expansíveis para 100. Cada categoria tem pergunta, título de troféu e descrição engraçada. Permitir remover categorias antes de abrir votação.
 
-## Roadmap
-- [ ] Inicializar aplicação e identidade visual
-- [ ] Criar catálogo de categorias
-- [ ] Implementar criação de eventos e convites
-- [ ] Implementar identificação e votação
-- [ ] Implementar encerramento e resultados
-- [ ] Integrar pagamento e certificados
-- [ ] Integrar notificações com consentimento
-- [ ] Testar segurança, acessibilidade e responsividade
-- [ ] Publicar
+## Identidade visual
+Logotipo principal aprovado: troféu dourado, tipografia marcante e roxo escuro. Paleta #151024, #2B2140, #F9CE72, #FFFFFF, #C6BBD9. Montserrat e Poppins como sugestões. CTA: Começar a resenha.
 
-## Escopo inicial
-Priorizar o fluxo gratuito completo antes de ativar pagamentos e mensagens automáticas. Não simular integrações como se estivessem operacionais. As propostas de regras e limites ainda devem ser validadas pelo proprietário.
+## Arquitetura
+Next.js, TypeScript, Tailwind CSS, Supabase/PostgreSQL e hospedagem compatível com o uso do projeto. Vercel é uma opção a validar conforme condições do plano. Não incluir integrações de pagamento ou mensagens automáticas no MVP.
+
+## Segurança
+Tokens aleatórios de alta entropia para organizador e convidados, armazenados como hashes, sessões seguras, autorização no servidor, RLS, unicidade de votos, prazo validado no servidor, limitação de requisições. Bloquear alteração de candidatos e categorias após abertura. Não expor votos individuais nem resultados parciais. Não exigir telefone. Minimizar dados, permitir exclusão do evento e evitar categorias abusivas. Não incluir segredos no GitHub.
+
+## Implementação
+- [ ] Inicializar aplicação e catálogo
+- [ ] Criar banco e migrations
+- [ ] Implementar criação, convites e votação real entre dispositivos
+- [ ] Implementar resultados e compartilhamento
+- [ ] Testar fluxo, segurança e responsividade
+- [ ] Configurar hospedagem e publicar
+
+## Futuro (fora do MVP)
+Monetização, certificados PDF elaborados, notificações automáticas e modo de festa ao vivo. Não implementar agora.
