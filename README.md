@@ -11,7 +11,7 @@ Site responsivo de premiações entre amigos e familiares. Sem pagamentos, plano
 1. Criar evento com nome, prazo e modo de jogo.
 2. Selecionar perguntas prontas ou personalizadas e cadastrar participantes.
 3. Compartilhar convites individuais pelo WhatsApp, manualmente.
-4. Votar em segredo, uma escolha por categoria, inclusive em si mesmo. Permitir pular e revisar até o prazo.
+4. Votar em segredo, uma escolha por categoria, inclusive em si mesmo. Permitir pular e revisar até o encerramento.
 5. Revelar resultados agregados após encerramento, com cerimônia simples e cards compartilháveis. Empates: vencedores conjuntos; sem votos: inconclusivo.
 
 Proposta inicial: até 50 participantes por evento. Campanha de Réveillon: 31/12/2026 às 20h de Brasília como opção predefinida; outros eventos com prazo configurável. Limites e regras ajustáveis após testes.
@@ -37,7 +37,7 @@ Tokens aleatórios de alta entropia para organizador e convidados, armazenados c
 ## Implementação
 - [x] Inicializar aplicação e catálogo
 - [x] Criar banco local e migrations
-- [ ] Aplicar migrations no Supabase
+- [x] Aplicar migrations no Supabase
 - [ ] Implementar criação, convites e votação real entre dispositivos
 - [ ] Implementar resultados e compartilhamento
 - [ ] Testar fluxo, segurança e responsividade
@@ -48,7 +48,7 @@ Monetização, certificados PDF elaborados, notificações automáticas e modo d
 
 ## Execução local
 
-Use Node.js 24 e npm. Execute `npm ci` e `npm run dev`. Abra http://localhost:3000 e escolha um modo. Para produção local, pare o servidor de desenvolvimento e execute `npm run build` e `npm start`.
+Use Node.js 24.5 ou superior e npm. Execute `npm ci` e `npm run dev`. Abra http://localhost:3000 e escolha um modo. Para produção local, pare o servidor de desenvolvimento e execute `npm run build` e `npm start`.
 
 - `src/app` contém a página inicial, estilos, navegação e rota /criar.
 - `src/components/Editor.tsx` gerencia o formulário e um rascunho por perfil do navegador, salvo manualmente em localStorage. Use apelidos. Os dados ficam em texto claro e podem ser excluídos no editor. Alterações não salvas se perdem ao sair.
@@ -66,12 +66,21 @@ Eventos começam como rascunhos. Preencha participantes e categorias antes de at
 
 ### Convites e votos
 
-Em desenvolvimento, defina `AWARDS_LOCAL=1` em `.env.local` antes de iniciar. O servidor aplica as duas migrações em `.awards/` (PGlite em disco, processo único). Use dados de teste e não execute servidores simultâneos no mesmo diretório. Sem banco configurado só há rascunhos. Para testar o fluxo completo na porta 3000, execute `npm run test:voting`. O teste de prazo aguarda a próxima virada de minuto.
+Em desenvolvimento, defina `AWARDS_LOCAL=1` em `.env.local` antes de iniciar. O servidor aplica as migrações locais em `.awards/` (PGlite em disco, processo único). Use dados de teste e não execute servidores simultâneos no mesmo diretório. Sem banco configurado só há rascunhos. Para testar o fluxo completo na porta 3000, execute `npm run test:voting`. O teste de prazo aguarda a próxima virada de minuto.
 
-Em /criar, abrir a votação grava o evento e gera links individuais exibidos uma vez. Guarde o link do organizador para ver o resultado e excluir o evento. O convite funciona como uma senha. Quem o copiar poderá ver e alterar o voto daquela pessoa até o prazo. O token vem no fragmento, sai da barra após validação e fica em cookie HttpOnly de sessão. O banco armazena apenas hashes. O servidor identifica o eleitor pelo convite. A segunda migração permite votar em si mesmo. Atualize a votação após o prazo para ver os vencedores conjuntos ou as categorias sem votos.
+Em /criar, abrir a votação grava o evento e gera links individuais exibidos uma vez. Guarde o link do organizador para encerrar a votação, ver o resultado e excluir o evento. O convite funciona como uma senha. Quem o copiar poderá ver e alterar o voto daquela pessoa até o encerramento. O token vem no fragmento, sai da barra após validação e fica em cookie HttpOnly de sessão. O banco armazena apenas hashes. O servidor identifica o eleitor pelo convite. A segunda migração permite votar em si mesmo. Atualize a votação após o encerramento para ver os vencedores conjuntos ou as categorias sem votos.
 
-### Integração pendente
+### Encerramento
 
-Aplique os arquivos de supabase/migrations em ordem no PostgreSQL do projeto. Configure DATABASE_URL apenas no servidor, com TLS verificado e acesso ao esquema privado por uma função de banco autorizada para RLS. Desative AWARDS_LOCAL. A API em /api/evento usa pg diretamente, sem expor credenciais ao navegador. A fábrica do cliente Supabase público não participa desse fluxo.
+O prazo de Brasília (mesmo horário de Goiânia) continua valendo. No painel do organizador, **Encerrar votação agora** solicita confirmação e antecipa o fim de forma definitiva. O banco preserva o prazo original, usa seu próprio relógio e aguarda votos em andamento antes de encerrar. Os convidados com a tela aberta podem tocar em **Atualizar** para ver a apuração. A exclusão é uma ação separada.
 
-Antes da publicação, validar acesso ao banco remoto, concorrência e cookies em HTTPS, substituir o limite global por processo por controle distribuído e testar a hospedagem. A prévia privada não permite convidados externos. Cards compartilháveis e cerimônia visual continuam pendentes.
+### Integração com Supabase
+
+O projeto de prévia em São Paulo recebeu as cinco migrações em dois lotes. Não reaplique as mesmas migrações nesse projeto. Em um novo projeto Supabase, execute os arquivos SQL em ordem. A última migração configura o acesso via Data API com as funções dos papéis anon e authenticated do Supabase.
+
+- Configure NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, desative AWARDS_LOCAL e defina AWARDS_PREVIEW=1 somente para testes privados. Esse sinalizador controla textos e links de teste. A restrição de acesso depende do ambiente de hospedagem.
+- Gere uma credencial aleatória de 32 bytes em hexadecimal para AWARDS_SERVER_KEY, exclusiva do servidor. Grave em awards.gateway_keys.digest apenas o SHA-256 dos caracteres UTF-8 da credencial, como bytea. Mantenha a credencial em um gerenciador de segredos. Não a inclua no Git nem em variáveis públicas.
+- A rota /api/evento valida o pedido e chama a função awards_event usando a credencial adicional. A chave publicável sozinha não concede acesso aos dados. As tabelas privadas mantêm RLS sem políticas para o navegador. A função interna valida a autorização e retorna somente as escolhas do próprio eleitor ou a apuração depois do encerramento.
+- Como alternativa, é possível usar DATABASE_URL com TLS verificado e permissões adequadas, sem AWARDS_SERVER_KEY. Cada ambiente usa apenas seu próprio banco. A troca de banco não transfere salas antigas.
+
+Antes da publicação, validar concorrência e cookies HTTPS na hospedagem final e substituir o limite global por processo por controle distribuído. A prévia privada não permite convidados externos. Cards compartilháveis e cerimônia visual continuam pendentes.

@@ -19,8 +19,7 @@ export default function Invites({
       </h2>
       {local && (
         <p>
-          Teste privado no servidor local. Só quem tem acesso à prévia consegue
-          abrir os links.
+          Teste privado. Só quem tem acesso à prévia consegue abrir os links.
         </p>
       )}
       <p>

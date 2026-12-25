@@ -7,6 +7,7 @@ type Ballot = {
     name: string;
     slot: number | null;
     closed: boolean;
+    early: boolean;
     deadline: string;
   };
   people: { name: string; slot: number }[];
@@ -81,7 +82,9 @@ export default function Vote() {
           ? candidate === null
             ? "Categoria pulada."
             : "Voto salvo!"
-          : "Atualizado.",
+          : action === "close"
+            ? "Votação encerrada. Resultados liberados."
+            : "Atualizado.",
       );
     } catch (e) {
       show(
@@ -102,7 +105,11 @@ export default function Vote() {
       </p>
       <h2>{event.name}</h2>
       <p>
-        Encerramento em{" "}
+        {event.early
+          ? "Encerrada pelo organizador em"
+          : event.closed
+            ? "Encerrada em"
+            : "Encerramento previsto para"}{" "}
         {new Date(event.deadline).toLocaleString("pt-BR", {
           timeZone: "America/Sao_Paulo",
           dateStyle: "short",
@@ -116,12 +123,31 @@ export default function Vote() {
             <p>
               Oi, <b>{person(event.slot)}</b>! Vale votar em você. Cada escolha
               é salva na hora. Para revisar, escolha outro nome ou pule a
-              categoria até o prazo.
+              categoria enquanto a votação estiver aberta. O organizador pode
+              encerrar antes do prazo.
             </p>
           ) : (
-            <p>
-              Votação aberta. Os resultados ficam em segredo até o encerramento.
-            </p>
+            <div className="panel space-y-4">
+              <p>
+                A votação termina no horário marcado ou quando você decidir. Ao
+                encerrar, todos poderão ver os resultados e ninguém poderá mudar
+                os votos.
+              </p>
+              <button
+                className="cta w-full"
+                disabled={busy}
+                onClick={() => {
+                  if (
+                    confirm(
+                      "Encerrar a votação agora? Os resultados serão liberados para todos e não será possível reabrir.",
+                    )
+                  )
+                    send("close");
+                }}
+              >
+                Encerrar votação agora
+              </button>
+            </div>
           )}
           <div className="sticky top-0 z-10 bg-[#151024] py-3 flex items-center justify-between flex-wrap gap-2 border-b border-white/15">
             <span role="status" className="gold text-sm">

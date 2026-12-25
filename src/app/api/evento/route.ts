@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomBytes, createHash } from "node:crypto";
 import { z } from "zod";
-import { transaction } from "../../../lib/database";
+import { perform } from "../../../lib/database";
 import { modes } from "../../../lib/catalog";
 import { validate } from "../../../lib/event";
 
@@ -24,6 +24,7 @@ const schema = z.discriminatedUnion("action", [
     token: z.string().regex(/^[\w-]{43}$/),
   }),
   z.object({ action: z.literal("read"), session }),
+  z.object({ action: z.literal("close"), session }),
   z.object({ action: z.literal("delete"), session }),
   z.object({
     action: z.literal("vote"),
@@ -71,23 +72,16 @@ export async function POST(req: NextRequest) {
         return fail("Use títulos diferentes.");
       const organizer = generate(),
         invites = names.map((name) => ({ name, token: generate() }));
-      await transaction(async (q) => {
-        const [{ id }] = await q<{ id: string }>(
-          "insert into awards.events(name,mode,deadline,organizer_hash) values($1,$2,$3,decode($4,'hex')) returning id",
-          [name, modes[mode], deadline + "-03:00", hash(organizer)],
-        );
-        for (const [i, p] of invites.entries())
-          await q(
-            "insert into awards.participants(event_id,slot,name,invite_hash) values($1,$2,$3,decode($4,'hex'))",
-            [id, i + 1, p.name, hash(p.token)],
-          );
-        for (const c of selected)
-          await q(
-            "insert into awards.categories(event_id,title,question,description) values($1,$2,$3,$4)",
-            [id, c.title, c.question, c.description],
-          );
-        await q("update awards.events set opened_at=now() where id=$1", [id]);
+      const result = await perform({
+        action: "create",
+        name,
+        mode: modes[mode],
+        deadline: deadline + "-03:00",
+        selected,
+        digest: hash(organizer),
+        people: invites.map((p) => ({ name: p.name, digest: hash(p.token) })),
       });
+      if (!result.created) throw Error("Creation failed");
       return json({ organizer, invites });
     }
     const token =
@@ -96,74 +90,26 @@ export async function POST(req: NextRequest) {
         : req.cookies.get("award_" + body.session)?.value;
     if (!token) return fail("Abra novamente o link individual.", 401);
     const digest = hash(token);
-    return await transaction(async (q) => {
-      const [event] = await q<{
-        id: string;
-        name: string;
-        deadline: Date;
-        closed: boolean;
-        slot: number | null;
-      }>(
-        `select e.id,e.name,e.deadline,e.deadline<=clock_timestamp() as closed,p.slot
- from awards.events e left join awards.participants p on e.id=p.event_id and p.invite_hash=decode($1,'hex')
- where e.opened_at is not null and (e.organizer_hash=decode($1,'hex') or p.slot is not null)`,
-        [digest],
-      );
-      if (!event) return fail("Convite inválido ou premiação excluída.", 404);
-      const { id, slot, closed } = event;
-      if (body.action === "delete") {
-        if (slot !== null)
-          return fail("Apenas o organizador pode excluir.", 403);
-        await q("delete from awards.events where id=$1", [id]);
-        return json({ deleted: true });
-      }
-      if (body.action === "vote") {
-        if (!slot || closed) return fail("Votação indisponível.", 403);
-        const args = [id, body.category, slot];
-        if (body.candidate === null)
-          await q(
-            "delete from awards.votes where event_id=$1 and category_id=$2 and voter=$3",
-            args,
-          );
-        else
-          await q(
-            "insert into awards.votes(event_id,category_id,voter,candidate) values($1,$2,$3,$4) on conflict (event_id,category_id,voter) do update set candidate=excluded.candidate",
-            [...args, body.candidate],
-          );
-      }
-      const people = await q(
-        "select slot,name from awards.participants where event_id=$1 order by slot",
-        [id],
-      );
-      const categories = await q(
-        `select c.id,c.title,c.question,c.description,v.candidate from awards.categories c left join awards.votes v on v.event_id=c.event_id and v.category_id=c.id and v.voter=$2 where c.event_id=$1 order by c.title`,
-        [id, closed ? null : slot],
-      );
-      const counts = closed
-        ? await q(
-            "select category_id,candidate,count(*)::int as total from awards.votes where event_id=$1 group by category_id,candidate",
-            [id],
-          )
-        : [];
-      const sid = digest.slice(0, 24);
-      const response = json({
-        event,
-        people,
-        categories,
-        counts,
-        session: sid,
-      });
-      if (body.action === "join")
-        response.cookies.set("award_" + sid, token, {
-          httpOnly: true,
-          path: "/api/evento",
-          sameSite: "strict",
-          secure:
-            req.headers.get("x-forwarded-proto") === "https" ||
-            req.nextUrl.protocol === "https:",
-        });
-      return response;
+    const result = await perform({
+      action: body.action,
+      digest,
+      ...(body.action === "vote"
+        ? { category: body.category, candidate: body.candidate }
+        : {}),
     });
+    if (result.error) return fail(result.error, result.status);
+    const sid = digest.slice(0, 24);
+    const response = json({ ...result, session: sid });
+    if (body.action === "join")
+      response.cookies.set("award_" + sid, token, {
+        httpOnly: true,
+        path: "/api/evento",
+        sameSite: "strict",
+        secure:
+          req.headers.get("x-forwarded-proto") === "https" ||
+          req.nextUrl.protocol === "https:",
+      });
+    return response;
   } catch {
     return fail(
       "Não foi possível concluir. Confira o prazo e tente novamente.",

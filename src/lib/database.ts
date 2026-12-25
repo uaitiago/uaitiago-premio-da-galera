@@ -11,6 +11,8 @@ async function local() {
   for (const name of [
     "20261224000100_awards.sql",
     "20261225000100_self_vote.sql",
+    "20261225000200_early_close.sql",
+    "20261225000300_event_actions.sql",
   ]) {
     if (
       (await db.query("select name from public.applied where name=$1", [name]))
@@ -60,4 +62,23 @@ export async function transaction<T>(task: Task<T>) {
   } finally {
     client.release();
   }
+}
+
+type Outcome = { status?: number; error?: string; created?: boolean };
+export async function perform(payload: object): Promise<Outcome> {
+  if (process.env.AWARDS_LOCAL !== "1" && process.env.AWARDS_SERVER_KEY) {
+    const { getSupabase } = await import("./supabase");
+    const { data, error } = await getSupabase().rpc("awards_event", {
+      payload,
+    });
+    if (error || !data) throw Error("Falha no Supabase");
+    return data;
+  }
+  return transaction(async (q) => {
+    const [result] = await q<{ data: Outcome }>(
+      "select awards.event_action($1::jsonb) as data",
+      [JSON.stringify(payload)],
+    );
+    return result.data;
+  });
 }

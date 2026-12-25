@@ -37,6 +37,7 @@ try {
     );
     assert.deepEqual(vote.counts, []);
     await post({ action: "delete", session }, cookie, 403);
+    await post({ action: "close", session }, cookie, 403);
   }
   const read = () =>
     post({ action: "read", session: admin.session }, admin.cookie);

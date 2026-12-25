@@ -6,7 +6,7 @@
     "test": "node --experimental-strip-types --test tests/catalog.mjs tests/database.mjs",
     "dev": "next dev",
     "build": "next build --webpack",
-    "start": "next start",
+    "start": "node --use-env-proxy node_modules/next/dist/bin/next start",
     "test:browser": "node tests/browser.mjs",
     "test:voting": "node tests/voting.mjs && node tests/results.mjs"
   },

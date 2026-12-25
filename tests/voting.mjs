@@ -45,12 +45,27 @@ try {
   assert.equal(await card.locator("[aria-pressed=true]").count(), 0);
   const panel = await open(links[0]);
   assert.equal(await panel.locator("section button").count(), 0);
+  assert.equal(await ana.getByText("Encerrar votação agora").count(), 0);
+  await card.getByText("Ana (você)").click();
+  await card.getByText("Ana (você) ✓").waitFor();
+  const close = panel.getByText("Encerrar votação agora");
+  panel.once("dialog", (d) => d.dismiss());
+  await close.click();
+  assert.ok(await close.isVisible());
+  panel.once("dialog", (d) => d.accept());
+  await close.click();
+  await panel.getByText("Ana • 1 voto").waitFor();
+  await bia.getByText("Atualizar").click();
+  await bia.getByText("Ana • 1 voto").waitFor();
+  assert.equal(await bia.locator("section button").count(), 0);
   panel.on("dialog", (d) => d.accept());
   await panel.getByText("Excluir premiação").click();
   await panel.getByText("Premiação excluída.").waitFor();
   await bia.reload();
   await bia.getByText(/Convite inválido/).waitFor();
-  console.log("Autovoto, isolamento, troca, pulo e exclusão OK");
+  console.log(
+    "Autovoto, isolamento, troca, pulo, encerramento antecipado e exclusão OK",
+  );
 } finally {
   await browser.close();
 }

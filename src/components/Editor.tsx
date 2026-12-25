@@ -69,7 +69,7 @@ export default function Editor({
       </h2>
       <p>
         {local
-          ? "Teste privado com banco local. Use apelidos. Os convites só funcionam para quem tem acesso à prévia."
+          ? "Teste privado. Use apelidos. Os convites só funcionam para quem tem acesso à prévia."
           : enabled
             ? "Cada pessoa recebe um link individual para votar."
             : "Servidor de votação não configurado. Só é possível salvar rascunhos."}
@@ -242,8 +242,9 @@ export default function Editor({
           <h3>Hora de votar?</h3>
           <p>
             {names.length} participantes • {selected.length} categorias. Cada
-            pessoa pode votar em si mesma, pular ou mudar o voto até o prazo. Ao
-            abrir, nomes, categorias e prazo ficam bloqueados.
+            pessoa pode votar em si mesma, pular ou mudar o voto enquanto a sala
+            estiver aberta. Você também poderá encerrar a votação antes do
+            prazo. Ao abrir, nomes, categorias e prazo ficam bloqueados.
           </p>
           <button
             className="cta"

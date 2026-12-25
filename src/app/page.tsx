@@ -105,13 +105,16 @@ export default function Home() {
           ))}
         </div>
         <p className="mt-8 text-sm">
-          Você pode votar em si mesmo, pular ou revisar até o prazo. Os
-          resultados só aparecem após o encerramento.{" "}
+          Você pode votar em si mesmo, pular ou revisar até o encerramento. Os
+          resultados só aparecem quando o prazo terminar ou o organizador
+          encerrar a votação.{" "}
           {process.env.AWARDS_LOCAL === "1"
             ? "Prévia privada com banco local."
-            : !process.env.DATABASE_URL
-              ? "Votação indisponível neste ambiente."
-              : ""}
+            : process.env.AWARDS_PREVIEW === "1"
+              ? "Prévia privada."
+              : !process.env.DATABASE_URL && !process.env.AWARDS_SERVER_KEY
+                ? "Votação indisponível neste ambiente."
+                : ""}
         </p>
       </section>
     </main>
