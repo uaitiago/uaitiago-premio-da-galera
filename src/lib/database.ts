@@ -14,6 +14,7 @@ async function local() {
     "20261225000200_early_close.sql",
     "20261225000300_event_actions.sql",
     "20261226000100_group_ballots.sql",
+    "20261227000100_recovery.sql",
   ]) {
     if (
       (await db.query("select name from public.applied where name=$1", [name]))
@@ -83,6 +84,29 @@ export async function perform(payload: object): Promise<Outcome> {
   return transaction(async (q) => {
     const [result] = await q<{ data: Outcome }>(
       "select awards.event_action($1::jsonb) as data",
+      [JSON.stringify(payload)],
+    );
+    return result.data;
+  });
+}
+
+export type Recovery = {
+  ok?: boolean;
+  name?: string;
+  events?: { id: string; name: string; deadline: string }[];
+};
+export async function recovery(payload: object): Promise<Recovery> {
+  if (process.env.AWARDS_LOCAL !== "1" && process.env.AWARDS_SERVER_KEY) {
+    const { getSupabase } = await import("./supabase");
+    const { data, error } = await getSupabase().rpc("awards_recovery", {
+      payload,
+    });
+    if (error || !data) throw Error("Falha no Supabase");
+    return data;
+  }
+  return transaction(async (q) => {
+    const [result] = await q<{ data: Recovery }>(
+      "select awards.recovery_action($1::jsonb) as data",
       [JSON.stringify(payload)],
     );
     return result.data;

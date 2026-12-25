@@ -3,6 +3,7 @@ import { useState } from "react";
 export type Links = {
   organizer: string;
   group: string;
+  code?: string;
 };
 export default function Invites({
   links,
@@ -65,6 +66,34 @@ export default function Invites({
           </section>
         );
       })}
+      {links.code && (
+        <section className="panel space-y-3">
+          <b className="block">Código de recuperação</b>
+          <p>
+            Se perder o link do organizador, use este código em “Perdeu o link do
+            organizador?”, no fim do site. Ele só aparece agora.
+          </p>
+          <p className="gold text-xl font-bold break-all">{links.code}</p>
+          <a
+            className="gold"
+            target="_blank"
+            rel="noreferrer"
+            href={
+              "https://wa.me/?text=" +
+              encodeURIComponent(
+                "PRIVADO - Prêmio da Galera\nPainel do organizador: " +
+                  location.origin +
+                  "/votar#" +
+                  links.organizer +
+                  "\nCódigo de recuperação: " +
+                  links.code,
+              )
+            }
+          >
+            Guardar no meu WhatsApp
+          </a>
+        </section>
+      )}
     </main>
   );
 }

@@ -32,6 +32,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </header>
         {children}
         <footer className="text-center text-sm py-8 px-4 opacity-80">
+          <Link className="block mb-2 underline" href="/recuperar">
+            Perdeu o link do organizador?
+          </Link>
           Produção: Tiago Antônio
         </footer>
       </body>

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomBytes, createHash, createHmac } from "node:crypto";
 import { z } from "zod";
-import { perform } from "../../../lib/database";
+import { perform, recovery } from "../../../lib/database";
 import { modes } from "../../../lib/catalog";
 import { validate } from "../../../lib/event";
 
@@ -101,7 +101,19 @@ export async function POST(req: NextRequest) {
         people: names.map((name) => ({ name, digest: hash(generate()) })),
       });
       if (!result.created) throw Error("Creation failed");
-      return json({ organizer, group });
+      // Se o código falhar, a premiação continua criada normalmente.
+      let code: string | undefined = randomBytes(10).toString("hex");
+      try {
+        const saved = await recovery({
+          action: "set",
+          digest: hash(organizer),
+          code: hash(code),
+        });
+        if (!saved.ok) code = undefined;
+      } catch {
+        code = undefined;
+      }
+      return json({ organizer, group, code });
     }
     const token =
       body.action === "join"
