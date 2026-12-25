@@ -95,7 +95,7 @@ Após o encerramento, cada pessoa pode revelar uma categoria por vez ou usar **V
 
 **Baixar card** gera um PNG de 1080 × 1350 pixels no próprio aparelho. Em um empate, selecione um dos vencedores para gerar o card correspondente. Categorias sem votos ficam inconclusivas. O arquivo inclui o nome da premiação, o título do troféu, o nome escolhido e a quantidade de votos. Verifique esses dados antes de compartilhar. Em navegadores com suporte a arquivos pela Web Share API, **Compartilhar** abre as opções do aparelho.
 
-O teste em `tests/voting.mjs` verifica revelação, dimensões do arquivo, empate, escolha do vencedor, resumo e categoria sem votos. Ele simula a API de compartilhamento e não envia arquivos a terceiros.
+O teste em `tests/voting.mjs` verifica revelação, dimensões do arquivo, empate, escolha do vencedor, resumo e categoria sem votos. Ele simula a API de compartilhamento e não envia arquivos a terceiros.  
 
 ### Hospedagem na Vercel
 
