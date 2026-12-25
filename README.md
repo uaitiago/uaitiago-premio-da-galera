@@ -39,7 +39,7 @@ Tokens aleatórios de alta entropia para organizador e convidados, armazenados c
 - [x] Criar banco local e migrations
 - [x] Aplicar migrations no Supabase
 - [ ] Implementar criação, convites e votação real entre dispositivos
-- [ ] Implementar resultados e compartilhamento
+- [x] Implementar resultados e compartilhamento
 - [ ] Testar fluxo, segurança e responsividade
 - [ ] Configurar hospedagem e publicar
 
@@ -83,4 +83,16 @@ O projeto de prévia em São Paulo recebeu as cinco migrações em dois lotes. N
 - A rota /api/evento valida o pedido e chama a função awards_event usando a credencial adicional. A chave publicável sozinha não concede acesso aos dados. As tabelas privadas mantêm RLS sem políticas para o navegador. A função interna valida a autorização e retorna somente as escolhas do próprio eleitor ou a apuração depois do encerramento.
 - Como alternativa, é possível usar DATABASE_URL com TLS verificado e permissões adequadas, sem AWARDS_SERVER_KEY. Cada ambiente usa apenas seu próprio banco. A troca de banco não transfere salas antigas.
 
-Antes da publicação, validar concorrência e cookies HTTPS na hospedagem final e substituir o limite global por processo por controle distribuído. A prévia privada não permite convidados externos. Cards compartilháveis e cerimônia visual continuam pendentes.
+Antes da publicação, validar concorrência e cookies HTTPS na hospedagem final e substituir o limite global por processo por controle distribuído. A prévia privada não permite convidados externos.
+
+### Cerimônia e cards
+
+Após o encerramento, cada pessoa pode revelar uma categoria por vez ou usar **Ver todos**. Quem já estiver com a votação aberta deve tocar em **Atualizar**. A navegação pela cerimônia é independente em cada aparelho. A animação respeita a preferência de movimento reduzido do navegador.
+
+**Baixar card** gera um PNG de 1080 × 1350 pixels no próprio aparelho. Em um empate, selecione um dos vencedores para gerar o card correspondente. Categorias sem votos ficam inconclusivas. O arquivo inclui o nome da premiação, o título do troféu, o nome escolhido e a quantidade de votos. Verifique esses dados antes de compartilhar. Em navegadores com suporte a arquivos pela Web Share API, **Compartilhar** abre as opções do aparelho.
+
+O teste em `tests/voting.mjs` verifica revelação, dimensões do arquivo, empate, escolha do vencedor, resumo e categoria sem votos. Ele simula a API de compartilhamento e não envia arquivos a terceiros.
+
+### Hospedagem na Vercel
+
+Para o uso pessoal e não comercial, confirme o plano Hobby gratuito. Use o preset Next.js e configure as variáveis do Supabase em produção. Mantenha AWARDS_SERVER_KEY como segredo e AWARDS_PREVIEW e AWARDS_LOCAL desativados. O arquivo .vercelignore exclui dados de teste locais e variáveis do ambiente. Use a URL de produção para gerar os convites. Preserve o domínio usado na criação enquanto houver salas ativas.

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Ceremony from "../../components/Ceremony";
 import { request } from "../../lib/api";
 type Ballot = {
   session: string;
@@ -167,54 +168,53 @@ export default function Vote() {
           </div>
         </>
       )}
-      {categories.map((c) => {
-        const scores = counts.filter((row) => row.category_id === c.id);
-        const top = Math.max(0, ...scores.map((r) => r.total));
-        return (
+      {event.closed ? (
+        <Ceremony
+          event={event.name}
+          awards={categories.map((c) => {
+            const scores = counts.filter((row) => row.category_id === c.id);
+            const votes = Math.max(0, ...scores.map((row) => row.total));
+            return {
+              ...c,
+              votes,
+              winners: scores
+                .filter((row) => row.total === votes)
+                .map((row) => person(row.candidate)!),
+            };
+          })}
+        />
+      ) : (
+        categories.map((c) => (
           <section key={c.id} className="panel space-y-3">
             <h3 className="gold">{c.title}</h3>
             <b className="block">{c.question}</b>
             <p>{c.description}</p>
-            {event.closed ? (
-              <div className="text-xl font-bold gold">
-                {top
-                  ? scores
-                      .filter((r) => r.total === top)
-                      .map((r) => person(r.candidate))
-                      .join(" e ") +
-                    " • " +
-                    top +
-                    (top === 1 ? " voto" : " votos")
-                  : "Inconclusivo • sem votos"}
-              </div>
-            ) : (
-              event.slot !== null && (
-                <div className="flex flex-wrap gap-2">
-                  {people.map((p) => (
-                    <button
-                      key={p.slot}
-                      aria-pressed={p.slot === c.candidate}
-                      disabled={busy}
-                      className="aria-pressed:bg-[#f9ce72] aria-pressed:text-[#151024] max-w-full wrap-anywhere"
-                      onClick={() => send("vote", c.id, p.slot)}
-                    >
-                      {p.name}
-                      {p.slot === event.slot ? " (você)" : ""}
-                      {p.slot === c.candidate ? " ✓" : ""}
-                    </button>
-                  ))}
+            {event.slot !== null && (
+              <div className="flex flex-wrap gap-2">
+                {people.map((p) => (
                   <button
+                    key={p.slot}
+                    aria-pressed={p.slot === c.candidate}
                     disabled={busy}
-                    onClick={() => send("vote", c.id, null)}
+                    className="aria-pressed:bg-[#f9ce72] aria-pressed:text-[#151024] max-w-full wrap-anywhere"
+                    onClick={() => send("vote", c.id, p.slot)}
                   >
-                    Pular
+                    {p.name}
+                    {p.slot === event.slot ? " (você)" : ""}
+                    {p.slot === c.candidate ? " ✓" : ""}
                   </button>
-                </div>
-              )
+                ))}
+                <button
+                  disabled={busy}
+                  onClick={() => send("vote", c.id, null)}
+                >
+                  Pular
+                </button>
+              </div>
             )}
           </section>
-        );
-      })}
+        ))
+      )}
       {event.closed && <p role="status">{message}</p>}
       {event.slot === null && (
         <button

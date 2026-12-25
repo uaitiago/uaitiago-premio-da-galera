@@ -48,16 +48,66 @@ try {
   assert.equal(await ana.getByText("Encerrar votação agora").count(), 0);
   await card.getByText("Ana (você)").click();
   await card.getByText("Ana (você) ✓").waitFor();
+  for (const [voter, name] of [
+    [ana, "Ana"],
+    [bia, "Bia"],
+  ]) {
+    const third = voter.locator("section").nth(2);
+    await third.getByText(name + " (você)").click();
+    await third.getByText(name + " (você) ✓").waitFor();
+  }
   const close = panel.getByText("Encerrar votação agora");
   panel.once("dialog", (d) => d.dismiss());
   await close.click();
   assert.ok(await close.isVisible());
   panel.once("dialog", (d) => d.accept());
   await close.click();
+  await panel.getByText("Revelar resultado").waitFor();
+  assert.equal(await panel.getByText("Ana", { exact: true }).count(), 0);
+  await panel.getByText("Revelar resultado").click();
+  await panel.getByText("Ana", { exact: true }).waitFor();
+  const [download] = await Promise.all([
+    panel.waitForEvent("download"),
+    panel.getByText("Baixar card").click(),
+  ]);
+  const { readFile } = await import("node:fs/promises");
+  const png = await readFile(await download.path());
+  assert.equal(png.readUInt32BE(16), 1080);
+  assert.equal(png.readUInt32BE(20), 1350);
+  await panel.getByText("Próximo troféu").click();
+  await panel.getByText("Revelar resultado").click();
+  await panel.getByText("Sem votos", { exact: true }).waitFor();
+  assert.equal(await panel.getByText("Baixar card").count(), 0);
+  await panel.getByText("Próximo troféu").click();
+  await panel.evaluate(() => {
+    Object.defineProperty(navigator, "canShare", { value: () => true });
+    Object.defineProperty(navigator, "share", {
+      value: async ({ files }) => {
+        window.shared = files[0].type;
+      },
+    });
+  });
+  await panel.getByText("Revelar resultado").click();
+  await panel.getByText("Ana e Bia", { exact: true }).waitFor();
+  const firstUrl = await panel.getByText("Baixar card").getAttribute("href");
+  await panel.getByLabel("Card de").selectOption({ label: "Bia" });
+  await panel.getByText("Compartilhar", { exact: true }).click();
+  assert.notEqual(
+    await panel.getByText("Baixar card").getAttribute("href"),
+    firstUrl,
+  );
+  assert.equal(await panel.evaluate(() => window.shared), "image/png");
+  assert.ok(
+    await panel.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await panel.getByText("Ver todos").click();
   await panel.getByText("Ana • 1 voto").waitFor();
   await bia.getByText("Atualizar").click();
+  await bia.getByText("Ver todos").click();
   await bia.getByText("Ana • 1 voto").waitFor();
-  assert.equal(await bia.locator("section button").count(), 0);
+  assert.equal(await bia.locator("section button[aria-pressed]").count(), 0);
   panel.on("dialog", (d) => d.accept());
   await panel.getByText("Excluir premiação").click();
   await panel.getByText("Premiação excluída.").waitFor();
