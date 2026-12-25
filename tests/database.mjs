@@ -1,0 +1,37 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { PGlite } from "@electric-sql/pglite";
+
+test("abertura, bloqueio de alterações, revisão e exclusão", async (t) => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  await db.exec(
+    await readFile("supabase/migrations/20261224000100_awards.sql", "utf8"),
+  );
+  const run = (sql) => db.exec(sql);
+  await run(`set search_path=awards;
+insert into events(name,mode,organizer_hash,deadline) values('Teste','Sem Filtro',decode(repeat('aa',32),'hex'),now()+interval '1 day');
+insert into categories(event_id,title,question,description) select id,'Teste','Quem?','Descrição' from events;`);
+  const open = "update events set opened_at=now()";
+  await assert.rejects(run(open), /Incomplete event/);
+  await run(
+    `insert into participants select id,i,'Pessoa '||i,decode(repeat('0'||i,32),'hex') from events cross join generate_series(1,3) i`,
+  );
+  const vote = (n) =>
+    run("insert into votes select event_id,id,1," + n + " from categories");
+  await assert.rejects(vote(2), /Voting closed/);
+  await run(open);
+  await assert.rejects(run("delete from categories"), /Event locked/);
+  await assert.rejects(
+    run("update participants set name='Outro'"),
+    /Event locked/,
+  );
+  await assert.rejects(run("update events set opened_at=null"), /Event locked/);
+  await assert.rejects(vote(1), /check constraint/);
+  await vote(2);
+  await assert.rejects(vote(3), /duplicate key/);
+  await run("update votes set candidate=3");
+  await run("delete from events");
+  assert.equal((await db.query("select * from votes")).rows.length, 0);
+});

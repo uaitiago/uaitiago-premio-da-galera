@@ -58,3 +58,11 @@ Use Node.js 24 e npm. Execute `npm ci` e `npm run dev`. Abra http://localhost:30
 ### Verificação
 
 Execute `npm test` para validar catálogo e regras. Com a aplicação na porta 3000, execute `npx playwright install chromium` e `node tests/browser.mjs`. Para usar Chromium instalado, defina CHROME_PATH com o caminho do executável. O teste verifica largura em 320, 390 e 1440 px, criação personalizada e recuperação após recarga.
+
+## Banco de dados em desenvolvimento
+
+A primeira migração em `supabase/migrations` cria o esquema privado `awards` com RLS sem políticas de acesso direto. Execute `npm test` para testar o SQL em PostgreSQL local em memória (PGlite). Os testes de interface são independentes e usam `npm run test:browser` com a aplicação em execução.
+
+Eventos começam como rascunhos. Preencha participantes e categorias antes de atualizar opened_at. O banco usa o próprio relógio para abrir a votação e validar o prazo. Cada eleitor pode revisar o voto ou apagar a escolha para pular. Apenas hashes de 32 bytes devem ser persistidos para convites e organizador.
+
+A migração ainda não foi aplicada ao Supabase. Faltam autorização no servidor, sessões, limites de requisições, apuração agregada e testes de concorrência no ambiente de integração. O editor continua local.

@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "description": "**Seus amigos têm defeitos. Agora eles terão troféus.**",
   "scripts": {
-    "test": "node --experimental-strip-types --test tests/*.mjs",
+    "test": "node --experimental-strip-types --test tests/catalog.mjs tests/database.mjs",
     "dev": "next dev",
     "build": "next build --webpack",
-    "start": "next start"
+    "start": "next start",
+    "test:browser": "node tests/browser.mjs"
   },
   "repository": {
     "type": "git",
@@ -27,6 +28,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
