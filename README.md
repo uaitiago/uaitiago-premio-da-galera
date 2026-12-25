@@ -10,7 +10,7 @@ Site responsivo de premiações entre amigos e familiares. Sem pagamentos, plano
 ## Fluxo
 1. Criar evento com nome, prazo e modo de jogo.
 2. Selecionar perguntas prontas ou personalizadas e cadastrar participantes.
-3. Compartilhar convites individuais pelo WhatsApp, manualmente.
+3. Compartilhar o link único do grupo manualmente e guardar o link privado do organizador.
 4. Votar em segredo, uma escolha por categoria, inclusive em si mesmo. Permitir pular e revisar até o encerramento.
 5. Revelar resultados agregados após encerramento, com cerimônia simples e cards compartilháveis. Empates: vencedores conjuntos; sem votos: inconclusivo.
 
@@ -62,13 +62,17 @@ Execute `npm test` para validar catálogo e regras. Com a aplicação na porta 3
 
 A primeira migração em `supabase/migrations` cria o esquema privado `awards` com RLS sem políticas de acesso direto. Execute `npm test` para testar o SQL em PostgreSQL local em memória (PGlite). Os testes de interface são independentes e usam `npm run test:browser` com a aplicação em execução.
 
-Eventos começam como rascunhos. Preencha participantes e categorias antes de atualizar opened_at. O banco usa o próprio relógio para abrir a votação e validar o prazo. Cada eleitor pode revisar o voto ou apagar a escolha para pular. Apenas hashes de 32 bytes devem ser persistidos para convites e organizador.
+Eventos começam como rascunhos. Preencha participantes e categorias antes de atualizar opened_at. O banco usa o próprio relógio para abrir a votação e validar o prazo. Cada eleitor pode revisar o voto ou marcar a categoria como pulada. Apenas hashes de 32 bytes devem ser persistidos para convites e organizador.
 
 ### Convites e votos
 
 Em desenvolvimento, defina `AWARDS_LOCAL=1` em `.env.local` antes de iniciar. O servidor aplica as migrações locais em `.awards/` (PGlite em disco, processo único). Use dados de teste e não execute servidores simultâneos no mesmo diretório. Sem banco configurado só há rascunhos. Para testar o fluxo completo na porta 3000, execute `npm run test:voting`. O teste de prazo aguarda a próxima virada de minuto.
 
-Em /criar, abrir a votação grava o evento e gera links individuais exibidos uma vez. Guarde o link do organizador para encerrar a votação, ver o resultado e excluir o evento. O convite funciona como uma senha. Quem o copiar poderá ver e alterar o voto daquela pessoa até o encerramento. O token vem no fragmento, sai da barra após validação e fica em cookie HttpOnly de sessão. O banco armazena apenas hashes. O servidor identifica o eleitor pelo convite. A segunda migração permite votar em si mesmo. Atualize a votação após o encerramento para ver os vencedores conjuntos ou as categorias sem votos.
+Em /criar, guarde os dois links antes de sair. O link privado do organizador permite encerrar e excluir a sala. Envie o link do grupo somente à turma. Ele dá acesso à lista de nomes e, depois do encerramento, à cerimônia. Os links individuais das salas antigas continuam funcionando.
+
+O primeiro acesso reserva o nome com um PIN de seis dígitos. O link não verifica identidade real. Quem entrar primeiro pode reservar outro nome. Não há recuperação do PIN. Cinco erros bloqueiam novas tentativas naquele nome por dez minutos. Cada participante deve guardar o PIN e usar o mesmo link do grupo para voltar. A credencial depende da chave do servidor, que deve permanecer estável durante a votação. O banco guarda hashes. Convites saem da URL após o acesso e os cookies de sessão são HttpOnly.
+
+A seleção salva automaticamente. Os dois botões **Salvar** reenviam respostas pendentes e sincronizam com o servidor. Uma linha de voto com candidato nulo registra um pulo. A ausência de linha indica pergunta sem resposta. Pulos antigos não podem ser reconstruídos. O modo Personalizado aceita até 100 categorias, inclusive perguntas criadas pelo organizador. O atalho **Adicionar mais perguntas** mantém a seleção.
 
 ### Encerramento
 
@@ -76,7 +80,7 @@ O prazo de Brasília (mesmo horário de Goiânia) continua valendo. No painel do
 
 ### Integração com Supabase
 
-O projeto de prévia em São Paulo recebeu as cinco migrações em dois lotes. Não reaplique as mesmas migrações nesse projeto. Em um novo projeto Supabase, execute os arquivos SQL em ordem. A última migração configura o acesso via Data API com as funções dos papéis anon e authenticated do Supabase.
+O projeto em São Paulo recebeu as cinco primeiras migrações em dois lotes. A migração group_ballots adiciona o acesso do grupo e os pulos persistentes. Não reaplique as mesmas migrações nesse projeto. Em um novo projeto Supabase, execute os arquivos SQL em ordem. A última migração configura o acesso via Data API com as funções dos papéis anon e authenticated do Supabase.
 
 - Configure NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, desative AWARDS_LOCAL e defina AWARDS_PREVIEW=1 somente para testes privados. Esse sinalizador controla textos e links de teste. A restrição de acesso depende do ambiente de hospedagem.
 - Gere uma credencial aleatória de 32 bytes em hexadecimal para AWARDS_SERVER_KEY, exclusiva do servidor. Grave em awards.gateway_keys.digest apenas o SHA-256 dos caracteres UTF-8 da credencial, como bytea. Mantenha a credencial em um gerenciador de segredos. Não a inclua no Git nem em variáveis públicas.
@@ -87,7 +91,7 @@ Antes da publicação, validar concorrência e cookies HTTPS na hospedagem final
 
 ### Cerimônia e cards
 
-Após o encerramento, cada pessoa pode revelar uma categoria por vez ou usar **Ver todos**. Quem já estiver com a votação aberta deve tocar em **Atualizar**. A navegação pela cerimônia é independente em cada aparelho. A animação respeita a preferência de movimento reduzido do navegador.
+Após o encerramento, cada pessoa pode revelar uma categoria por vez ou usar **Ver todos**. Quem já estiver com a votação aberta pode tocar em **Salvar** após o encerramento para carregar o resultado. A navegação pela cerimônia é independente em cada aparelho. A animação respeita a preferência de movimento reduzido do navegador.
 
 **Baixar card** gera um PNG de 1080 × 1350 pixels no próprio aparelho. Em um empate, selecione um dos vencedores para gerar o card correspondente. Categorias sem votos ficam inconclusivas. O arquivo inclui o nome da premiação, o título do troféu, o nome escolhido e a quantidade de votos. Verifique esses dados antes de compartilhar. Em navegadores com suporte a arquivos pela Web Share API, **Compartilhar** abre as opções do aparelho.
 

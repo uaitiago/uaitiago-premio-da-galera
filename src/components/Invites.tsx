@@ -2,7 +2,7 @@
 import { useState } from "react";
 export type Links = {
   organizer: string;
-  invites: { name: string; token: string }[];
+  group: string;
 };
 export default function Invites({
   links,
@@ -23,18 +23,22 @@ export default function Invites({
         </p>
       )}
       <p>
-        Guarde os links antes de sair. Eles aparecem apenas aqui. Quem tiver um
-        convite pode votar e revisar as escolhas daquela pessoa. Envie cada
-        convite em particular.
+        Guarde o link do organizador só para você. Envie o link do grupo a todos
+        os participantes.
       </p>
       {[
-        { name: "Organizador • resultados e exclusão", token: links.organizer },
-        ...links.invites,
+        { name: "Organizador • acesso privado", token: links.organizer },
+        { name: "Link do grupo", token: links.group },
       ].map(({ name, token }, i) => {
         const url = location.origin + "/votar#" + token;
         return (
           <section className="panel space-y-3" key={token}>
             <b className="block break-words">{name}</b>
+            <p>
+              {i
+                ? "Cada pessoa escolhe seu nome e cria um PIN. Quem entrar primeiro pode reservar um nome, então compartilhe só com a sua turma."
+                : "Use este link para encerrar a votação, ver resultados ou excluir a sala."}
+            </p>
             <div className="flex flex-wrap gap-3 items-center">
               <button
                 onClick={async () => {
@@ -46,13 +50,17 @@ export default function Invites({
                   }
                 }}
               >
-                {copied === token ? "Copiado!" : "Copiar link"}
+                {copied === token
+                  ? "Copiado!"
+                  : i
+                    ? "Copiar link do grupo"
+                    : "Copiar link privado"}
               </button>
-              {(!i || local) && (
+              {
                 <a className="gold" href={url} target="_blank" rel="noreferrer">
-                  {i ? "Testar voto" : "Abrir painel"} ↗
+                  {i ? "Abrir votação" : "Abrir painel"} ↗
                 </a>
-              )}
+              }
             </div>
           </section>
         );

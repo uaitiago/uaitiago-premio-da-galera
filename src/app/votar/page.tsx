@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import Ceremony from "../../components/Ceremony";
 import { request } from "../../lib/api";
-type Ballot = {
+import { GroupEntry, type Lobby } from "../../components/GroupEntry";
+export type Ballot = {
   session: string;
   event: {
     name: string;
@@ -18,10 +19,13 @@ type Ballot = {
     question: string;
     description: string;
     candidate: number | null;
+    skipped: boolean;
   }[];
   counts: { category_id: string; candidate: number; total: number }[];
 };
 export default function Vote() {
+  const [lobby, openLobby] = useState<Lobby>();
+  const [pending, keep] = useState<Record<string, number | null>>({});
   const [data, set] = useState<Ballot>();
   const [message, show] = useState("Abrindo convite…");
   const [busy, wait] = useState(false);
@@ -38,7 +42,8 @@ export default function Vote() {
         if (!active) return;
         sessionStorage.setItem("sid", result.session);
         history.replaceState(null, "", "/votar");
-        set(result);
+        if (result.lobby) openLobby(result);
+        else set(result);
         show("");
       } catch (e) {
         if (active)
@@ -50,10 +55,25 @@ export default function Vote() {
       }
     }
     load();
+    const switchInvite = () => {
+      if (location.hash) location.reload();
+    };
+    window.addEventListener("hashchange", switchInvite);
     return () => {
       active = false;
+      window.removeEventListener("hashchange", switchInvite);
     };
   }, []);
+  if (lobby)
+    return (
+      <GroupEntry
+        room={lobby}
+        onEnter={(result) => {
+          openLobby(undefined);
+          set(result);
+        }}
+      />
+    );
   if (!data)
     return (
       <main className="wrap py-12" role="status">
@@ -70,7 +90,19 @@ export default function Vote() {
     wait(true);
     show("");
     try {
-      const result = await request({ action, category, candidate, session });
+      const changes = category
+        ? { ...pending, [category]: candidate ?? null }
+        : pending;
+      if (category) keep(changes);
+      const result = await request({
+        action,
+        session,
+        answers: Object.entries(changes).map(([category, candidate]) => ({
+          category,
+          candidate,
+        })),
+      });
+      keep({});
       if (result.deleted) {
         set(undefined);
         show("Premiação excluída.");
@@ -79,22 +111,55 @@ export default function Vote() {
       }
       set(result);
       show(
-        action === "vote"
-          ? candidate === null
-            ? "Categoria pulada."
-            : "Voto salvo!"
+        action === "save"
+          ? !category
+            ? "Respostas salvas!"
+            : candidate === null
+              ? "Categoria pulada."
+              : "Voto salvo!"
           : action === "close"
             ? "Votação encerrada. Resultados liberados."
             : "Atualizado.",
       );
     } catch (e) {
       show(
-        e instanceof Error ? e.message : "Falha ao salvar. Tente novamente.",
+        e instanceof TypeError
+          ? "Sem conexão. Toque em Salvar para tentar de novo."
+          : e instanceof Error
+            ? e.message
+            : "Falha ao salvar. Tente novamente.",
       );
     } finally {
       wait(false);
     }
   }
+  const done = categories.filter(
+    (c) => c.candidate !== null || c.skipped,
+  ).length;
+  const saveBar = (sticky: boolean) => (
+    <div
+      className={
+        (sticky ? "sticky top-0 z-10 " : "") +
+        "bg-[#151024] py-3 flex items-center justify-between gap-2 border-b border-white/15"
+      }
+    >
+      <div className="min-w-0">
+        <b className="block text-sm">
+          {done} de {categories.length} respondidas
+        </b>
+        <span role={sticky ? "status" : undefined} className="gold text-sm">
+          {busy ? "Salvando…" : message || "Salvamento automático"}
+        </span>
+      </div>
+      <button
+        className="cta shrink-0"
+        disabled={busy}
+        onClick={() => send("save")}
+      >
+        Salvar
+      </button>
+    </div>
+  );
   return (
     <main className="max-w-2xl mx-auto px-4 py-10 space-y-5 break-words">
       <p className="gold font-bold">
@@ -150,22 +215,16 @@ export default function Vote() {
               </button>
             </div>
           )}
-          <div className="sticky top-0 z-10 bg-[#151024] py-3 flex items-center justify-between flex-wrap gap-2 border-b border-white/15">
-            <span role="status" className="gold text-sm">
-              {busy
-                ? "Salvando…"
-                : message ||
-                  (event.slot
-                    ? categories.filter((c) => c.candidate).length +
-                      " de " +
-                      categories.length +
-                      " votos salvos"
-                    : "Aguardando o prazo")}
-            </span>
-            <button disabled={busy} onClick={() => send("read")}>
-              Atualizar
-            </button>
-          </div>
+          {event.slot ? (
+            saveBar(true)
+          ) : (
+            <div className="flex items-center justify-between gap-2">
+              <p role="status">{message}</p>
+              <button disabled={busy} onClick={() => send("read")}>
+                Atualizar
+              </button>
+            </div>
+          )}
         </>
       )}
       {event.closed ? (
@@ -194,27 +253,39 @@ export default function Vote() {
                 {people.map((p) => (
                   <button
                     key={p.slot}
-                    aria-pressed={p.slot === c.candidate}
+                    aria-pressed={
+                      p.slot === (c.id in pending ? pending[c.id] : c.candidate)
+                    }
                     disabled={busy}
-                    className="aria-pressed:bg-[#f9ce72] aria-pressed:text-[#151024] max-w-full wrap-anywhere"
-                    onClick={() => send("vote", c.id, p.slot)}
+                    className="choice"
+                    onClick={() => send("save", c.id, p.slot)}
                   >
                     {p.name}
                     {p.slot === event.slot ? " (você)" : ""}
-                    {p.slot === c.candidate ? " ✓" : ""}
+                    {p.slot === (c.id in pending ? pending[c.id] : c.candidate)
+                      ? " ✓"
+                      : ""}
                   </button>
                 ))}
                 <button
                   disabled={busy}
-                  onClick={() => send("vote", c.id, null)}
+                  className="choice"
+                  aria-pressed={
+                    c.id in pending ? pending[c.id] === null : c.skipped
+                  }
+                  onClick={() => send("save", c.id, null)}
                 >
                   Pular
+                  {(c.id in pending ? pending[c.id] === null : c.skipped)
+                    ? " ✓"
+                    : ""}
                 </button>
               </div>
             )}
           </section>
         ))
       )}
+      {!event.closed && event.slot !== null && saveBar(false)}
       {event.closed && <p role="status">{message}</p>}
       {event.slot === null && (
         <button

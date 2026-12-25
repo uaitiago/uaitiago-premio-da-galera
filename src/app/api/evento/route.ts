@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { randomBytes, createHash } from "node:crypto";
+import { randomBytes, createHash, createHmac } from "node:crypto";
 import { z } from "zod";
 import { perform } from "../../../lib/database";
 import { modes } from "../../../lib/catalog";
@@ -22,6 +22,24 @@ const schema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("join"),
     token: z.string().regex(/^[\w-]{43}$/),
+  }),
+  z.object({
+    action: z.literal("claim"),
+    session,
+    slot: z.int().min(1).max(50),
+    pin: z.string().regex(/^\d{6}$/),
+  }),
+  z.object({
+    action: z.literal("save"),
+    session,
+    answers: z
+      .array(
+        z.object({
+          category: z.uuid(),
+          candidate: z.int().min(1).max(50).nullable(),
+        }),
+      )
+      .max(100),
   }),
   z.object({ action: z.literal("read"), session }),
   z.object({ action: z.literal("close"), session }),
@@ -71,7 +89,7 @@ export async function POST(req: NextRequest) {
       if (new Set(selected.map((c) => c.title)).size !== selected.length)
         return fail("Use títulos diferentes.");
       const organizer = generate(),
-        invites = names.map((name) => ({ name, token: generate() }));
+        group = generate();
       const result = await perform({
         action: "create",
         name,
@@ -79,29 +97,42 @@ export async function POST(req: NextRequest) {
         deadline: deadline + "-03:00",
         selected,
         digest: hash(organizer),
-        people: invites.map((p) => ({ name: p.name, digest: hash(p.token) })),
+        groupHash: hash(group),
+        people: names.map((name) => ({ name, digest: hash(generate()) })),
       });
       if (!result.created) throw Error("Creation failed");
-      return json({ organizer, invites });
+      return json({ organizer, group });
     }
     const token =
       body.action === "join"
         ? body.token
         : req.cookies.get("award_" + body.session)?.value;
-    if (!token) return fail("Abra novamente o link individual.", 401);
+    if (!token) return fail("Abra novamente o link da premiação.", 401);
     const digest = hash(token);
+    // Derive a per-room, per-person credential. Never send the PIN to PostgreSQL.
+    const member =
+      body.action === "claim"
+        ? createHmac("sha256", process.env.AWARDS_SERVER_KEY || token)
+            .update(JSON.stringify(["member", token, body.slot, body.pin]))
+            .digest("base64url")
+        : undefined;
     const result = await perform({
       action: body.action,
+      ...(body.action === "claim" && member
+        ? { access: hash(member), slot: body.slot }
+        : {}),
+      ...(body.action === "save" ? { answers: body.answers } : {}),
       digest,
       ...(body.action === "vote"
         ? { category: body.category, candidate: body.candidate }
         : {}),
     });
     if (result.error) return fail(result.error, result.status);
-    const sid = digest.slice(0, 24);
+    const cookieToken = member && !result.event?.closed ? member : token;
+    const sid = hash(cookieToken).slice(0, 24);
     const response = json({ ...result, session: sid });
-    if (body.action === "join")
-      response.cookies.set("award_" + sid, token, {
+    if (body.action === "join" || body.action === "claim")
+      response.cookies.set("award_" + sid, cookieToken, {
         httpOnly: true,
         path: "/api/evento",
         sameSite: "strict",

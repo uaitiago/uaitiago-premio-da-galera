@@ -96,7 +96,7 @@ export default function Home() {
           {[
             "Escolha o modo e defina o prazo da premiação.",
             "Selecione os troféus e adicione a galera.",
-            "Abra a votação e copie o convite de cada pessoa.",
+            "Abra a votação e envie um único link para o grupo.",
           ].map((s, i) => (
             <p key={s}>
               <b className="gold">0{i + 1}　</b>

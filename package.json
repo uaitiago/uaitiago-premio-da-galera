@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "**Seus amigos têm defeitos. Agora eles terão troféus.**",
   "scripts": {
-    "test": "node --experimental-strip-types --test tests/catalog.mjs tests/database.mjs",
+    "test": "node --experimental-strip-types --test tests/catalog.mjs tests/database.mjs tests/compatibility.mjs",
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "node --use-env-proxy node_modules/next/dist/bin/next start",

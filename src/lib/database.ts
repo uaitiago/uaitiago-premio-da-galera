@@ -13,6 +13,7 @@ async function local() {
     "20261225000100_self_vote.sql",
     "20261225000200_early_close.sql",
     "20261225000300_event_actions.sql",
+    "20261226000100_group_ballots.sql",
   ]) {
     if (
       (await db.query("select name from public.applied where name=$1", [name]))
@@ -64,7 +65,12 @@ export async function transaction<T>(task: Task<T>) {
   }
 }
 
-type Outcome = { status?: number; error?: string; created?: boolean };
+type Outcome = {
+  status?: number;
+  error?: string;
+  created?: boolean;
+  event?: { closed: boolean };
+};
 export async function perform(payload: object): Promise<Outcome> {
   if (process.env.AWARDS_LOCAL !== "1" && process.env.AWARDS_SERVER_KEY) {
     const { getSupabase } = await import("./supabase");

@@ -71,7 +71,7 @@ export default function Editor({
         {local
           ? "Teste privado. Use apelidos. Os convites só funcionam para quem tem acesso à prévia."
           : enabled
-            ? "Cada pessoa recebe um link individual para votar."
+            ? "Um link para todo o grupo e outro só para você organizar."
             : "Servidor de votação não configurado. Só é possível salvar rascunhos."}
       </p>
       {saved && (
@@ -144,7 +144,16 @@ export default function Editor({
         </label>
       </section>
       <section className="panel">
-        <h2>Categorias ({selected.length})</h2>
+        <h2>Categorias ({selected.length}/100)</h2>
+        <p className="mt-2">
+          Cada modo pronto tem 15 perguntas. Em Personalizado, misture as 60 do
+          catálogo e crie outras até completar 100.
+        </p>
+        {mode !== 4 && (
+          <button className="mt-3" onClick={() => update({ mode: 4 })}>
+            Adicionar mais perguntas
+          </button>
+        )}
         {mode === 4 && (
           <form
             className="mt-6"
@@ -176,7 +185,9 @@ export default function Editor({
                 />
               </label>
             ))}
-            <button>Adicionar categoria</button>
+            <button disabled={selected.length >= 100}>
+              Adicionar categoria
+            </button>
           </form>
         )}
         {(mode === 4 ? [4, 0, 1, 2, 3] : [mode]).map((index) => {
@@ -197,6 +208,7 @@ export default function Editor({
                       <input
                         type="checkbox"
                         checked={checked}
+                        disabled={!checked && selected.length >= 100}
                         onChange={() =>
                           update({
                             selected: checked
