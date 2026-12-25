@@ -9,6 +9,9 @@ test("abertura, bloqueio de alterações, revisão e exclusão", async (t) => {
   await db.exec(
     await readFile("supabase/migrations/20261224000100_awards.sql", "utf8"),
   );
+  await db.exec(
+    await readFile("supabase/migrations/20261225000100_self_vote.sql", "utf8"),
+  );
   const run = (sql) => db.exec(sql);
   await run(`set search_path=awards;
 insert into events(name,mode,organizer_hash,deadline) values('Teste','Sem Filtro',decode(repeat('aa',32),'hex'),now()+interval '1 day');
@@ -28,8 +31,7 @@ insert into categories(event_id,title,question,description) select id,'Teste','Q
     /Event locked/,
   );
   await assert.rejects(run("update events set opened_at=null"), /Event locked/);
-  await assert.rejects(vote(1), /check constraint/);
-  await vote(2);
+  await vote(1);
   await assert.rejects(vote(3), /duplicate key/);
   await run("update votes set candidate=3");
   await run("delete from events");

@@ -19,6 +19,7 @@ const descriptions = [
   "Os momentos que marcaram o ano.",
   "Misture categorias e crie as suas.",
 ];
+export const dynamic = "force-dynamic";
 export default function Home() {
   return (
     <main className="wrap">
@@ -95,7 +96,7 @@ export default function Home() {
           {[
             "Escolha o modo e defina o prazo da premiação.",
             "Selecione os troféus e adicione a galera.",
-            "Salve o rascunho neste navegador e volte para editar.",
+            "Abra a votação e copie o convite de cada pessoa.",
           ].map((s, i) => (
             <p key={s}>
               <b className="gold">0{i + 1}　</b>
@@ -104,8 +105,13 @@ export default function Home() {
           ))}
         </div>
         <p className="mt-8 text-sm">
-          Convites, votação secreta e resultados ainda dependem do backend e
-          estão indisponíveis.
+          Você pode votar em si mesmo, pular ou revisar até o prazo. Os
+          resultados só aparecem após o encerramento.{" "}
+          {process.env.AWARDS_LOCAL === "1"
+            ? "Prévia privada com banco local."
+            : !process.env.DATABASE_URL
+              ? "Votação indisponível neste ambiente."
+              : ""}
         </p>
       </section>
     </main>

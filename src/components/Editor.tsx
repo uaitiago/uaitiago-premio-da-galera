@@ -1,4 +1,6 @@
 "use client";
+import Invites, { type Links } from "./Invites";
+import { request } from "../lib/api";
 import { useState, useEffect } from "react";
 import { catalog, modes, type Category } from "../lib/catalog";
 import { campaign, validate } from "../lib/event";
@@ -7,7 +9,17 @@ const empty = { title: "", question: "", description: "", mode: 4 };
 function defaults(mode: number) {
   return catalog.filter((c) => c.mode === mode);
 }
-export default function Editor({ initial }: { initial: number }) {
+export default function Editor({
+  initial,
+  local,
+  enabled,
+}: {
+  initial: number;
+  local: boolean;
+  enabled: boolean;
+}) {
+  const [links, setLinks] = useState<Links | null>(null);
+  const [busy, setBusy] = useState(false);
   const [draft, set] = useState({
     name: "",
     deadline: campaign,
@@ -49,14 +61,18 @@ export default function Editor({ initial }: { initial: number }) {
       notify("Não foi possível salvar alterações neste navegador.");
     }
   }
+  if (links) return <Invites links={links} local={local} />;
   return (
     <main className="max-w-3xl mx-auto px-4 py-10 space-y-5">
       <h2>
         Criar <span className="gold">premiação</span>
       </h2>
       <p>
-        Rascunho local. Convites, votação e resultados dependem do backend e
-        ainda estão indisponíveis.
+        {local
+          ? "Teste privado com banco local. Use apelidos. Os convites só funcionam para quem tem acesso à prévia."
+          : enabled
+            ? "Cada pessoa recebe um link individual para votar."
+            : "Servidor de votação não configurado. Só é possível salvar rascunhos."}
       </p>
       {saved && (
         <section className="panel space-y-3">
@@ -221,6 +237,51 @@ export default function Editor({ initial }: { initial: number }) {
       >
         Salvar rascunho
       </button>
+      {enabled && (
+        <section className="panel space-y-4">
+          <h3>Hora de votar?</h3>
+          <p>
+            {names.length} participantes • {selected.length} categorias. Cada
+            pessoa pode votar em si mesma, pular ou mudar o voto até o prazo. Ao
+            abrir, nomes, categorias e prazo ficam bloqueados.
+          </p>
+          <button
+            className="cta"
+            disabled={busy}
+            onClick={async () => {
+              const error = !name.trim()
+                ? "Informe o nome da premiação."
+                : validate(names, deadline, selected.length);
+              if (error) return notify(error);
+              if (!confirm("Abrir votação agora e bloquear alterações?"))
+                return;
+              setBusy(true);
+              notify("");
+              try {
+                setLinks(
+                  await request({
+                    action: "create",
+                    name,
+                    names,
+                    mode,
+                    deadline,
+                    selected,
+                  }),
+                );
+                window.scrollTo(0, 0);
+              } catch (e) {
+                notify(
+                  e instanceof Error ? e.message : "Erro ao abrir votação.",
+                );
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            {busy ? "Abrindo…" : "Abrir votação"}
+          </button>
+        </section>
+      )}
       <p role="status" className="gold">
         {message}
       </p>

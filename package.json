@@ -7,7 +7,8 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "node tests/browser.mjs",
+    "test:voting": "node tests/voting.mjs && node tests/results.mjs"
   },
   "repository": {
     "type": "git",
@@ -20,17 +21,20 @@
   },
   "homepage": "https://github.com/uaitiago/uaitiago-premio-da-galera#readme",
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@fontsource-variable/montserrat": "^5.3.1",
     "@supabase/supabase-js": "^2.121.0",
     "lucide-react": "^1.96.0",
     "next": "^16.5.3",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "playwright": "^1.66.1",
