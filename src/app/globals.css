@@ -1,0 +1,187 @@
+@import "tailwindcss";
+body {
+  background: #151024;
+  color: white;
+  font-family: "Montserrat Variable", sans-serif;
+  color-scheme: dark;
+}
+.wrap {
+  width: min(1150px, 91%);
+  margin: auto;
+}
+header {
+  border-bottom: 1px solid #ffffff16;
+}
+.gold,
+a:hover {
+  color: #f9ce72;
+}
+.outlineBtn,
+.cta,
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid #f9ce7280;
+  border-radius: 12px;
+  padding: 12px 19px;
+  color: #f9ce72;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+.cta,
+.cta:hover {
+  background: linear-gradient(110deg, #ffdf86, #f6bc53);
+  color: #21142d;
+  padding: 17px 23px;
+  font-size: 16px;
+  box-shadow: 0 6px 26px #ffb93120;
+}
+button:hover,
+.cta:hover {
+  filter: brightness(1.12);
+}
+.hero {
+  padding: 34px 0 48px;
+}
+h1 {
+  font-size: clamp(42px, 4.7vw, 68px);
+  max-width: 8.6em;
+  line-height: 1.04;
+  font-weight: 850;
+  letter-spacing: -0.052em;
+  margin: 19px 0 22px;
+}
+h2 {
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+p {
+  color: #c6bbd9;
+}
+.stage {
+  position: relative;
+  background: radial-gradient(ellipse, #8440cc88, transparent 70%);
+}
+.stage:before {
+  content: "";
+  position: absolute;
+  inset: -34px 0 0;
+  background:
+    linear-gradient(55deg, transparent 43%, #b887ff21 53%, transparent 59%),
+    linear-gradient(-55deg, transparent 43%, #b887ff21 53%, transparent 59%);
+  mask-image: linear-gradient(black, transparent);
+}
+.stage i {
+  position: absolute;
+  width: 6px;
+  height: 13px;
+  border-radius: 2px;
+}
+.stage i:nth-child(odd) {
+  width: 4px;
+  height: 5px;
+}
+.stage img {
+  position: relative;
+  width: 100%;
+  filter: drop-shadow(0 0 22px #ffa02e24);
+}
+.card,
+.panel {
+  background: #251d39;
+  border: 1px solid #ffffff18;
+  border-radius: 20px;
+  padding: 21px;
+}
+.card {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 10%, #211932),
+    #211932
+  );
+  transition: 0.2s;
+}
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  color: white;
+}
+.icon,
+small {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  padding: 10px;
+  border-radius: 14px;
+}
+small {
+  padding: 4px;
+  font-size: 12px;
+}
+h3 {
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.035em;
+  margin: 16px 0 5px;
+}
+.card p,
+.panel p {
+  font-size: 14px;
+}
+input:not([type="checkbox"]),
+select,
+textarea {
+  display: block;
+  width: 100%;
+  background: #151024;
+  border: 1px solid #63527d;
+  padding: 12px;
+  border-radius: 9px;
+  margin: 7px 0 16px;
+  min-width: 0;
+}
+input[type="checkbox"] {
+  accent-color: #f9ce72;
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+@media (max-width: 767px) {
+  nav a:first-child {
+    font-size: 15px;
+  }
+  nav svg {
+    width: 24px;
+  }
+  .outlineBtn {
+    font-size: 12px;
+    padding: 10px;
+  }
+  .stage {
+    width: min(85%, 330px);
+    margin: auto;
+  }
+  .hero {
+    text-align: center;
+    padding-bottom: 25px;
+  }
+  .hero .flex {
+    justify-content: center;
+  }
+  h1 {
+    margin-inline: auto;
+  }
+  .hero p {
+    font-size: 16px;
+  }
+  .card {
+    padding: 15px;
+  }
+  h3 {
+    font-size: 16px;
+  }
+}

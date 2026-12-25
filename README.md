@@ -35,7 +35,7 @@ Next.js, TypeScript, Tailwind CSS, Supabase/PostgreSQL e hospedagem compatível 
 Tokens aleatórios de alta entropia para organizador e convidados, armazenados como hashes, sessões seguras, autorização no servidor, RLS, unicidade de votos, prazo validado no servidor, limitação de requisições. Bloquear alteração de candidatos e categorias após abertura. Não expor votos individuais nem resultados parciais. Não exigir telefone. Minimizar dados, permitir exclusão do evento e evitar categorias abusivas. Não incluir segredos no GitHub.
 
 ## Implementação
-- [ ] Inicializar aplicação e catálogo
+- [x] Inicializar aplicação e catálogo
 - [ ] Criar banco e migrations
 - [ ] Implementar criação, convites e votação real entre dispositivos
 - [ ] Implementar resultados e compartilhamento
@@ -44,3 +44,17 @@ Tokens aleatórios de alta entropia para organizador e convidados, armazenados c
 
 ## Futuro (fora do MVP)
 Monetização, certificados PDF elaborados, notificações automáticas e modo de festa ao vivo. Não implementar agora.
+
+## Etapa 1 • execução local
+
+Use Node.js 24 e npm. Execute `npm ci` e `npm run dev`. Abra http://localhost:3000 e escolha um modo. Para produção local, pare o servidor de desenvolvimento e execute `npm run build` e `npm start`.
+
+- `src/app` contém a página inicial, estilos, navegação e rota /criar.
+- `src/components/Editor.tsx` gerencia o formulário e um rascunho por perfil do navegador, salvo manualmente em localStorage. Use apelidos. Os dados ficam em texto claro e podem ser excluídos no editor. Alterações não salvas se perdem ao sair.
+- `src/lib/catalog.ts` contém 15 categorias por modo predefinido. Personalizado permite combinar os quatro e adicionar perguntas. Sem Filtro tem indicação etária, sem verificação de idade.
+- `src/lib/event.ts` valida a configuração local com 2 a 50 nomes distintos e horário de Brasília (UTC−3). O relógio local serve apenas ao rascunho.
+- `src/lib/supabase.ts` fornece uma fábrica de cliente ainda desconectada. Para integração futura, copie .env.example para .env.local e configure URL e chave publicável. Nunca exponha chaves administrativas. Antes de conectar, criar migrations, RLS e autorização no servidor conforme a seção Segurança. Convites, votação, apuração e cerimônia continuam pendentes.
+
+### Verificação
+
+Execute `npm test` para validar catálogo e regras. Com a aplicação na porta 3000, execute `npx playwright install chromium` e `node tests/browser.mjs`. Para usar Chromium instalado, defina CHROME_PATH com o caminho do executável. O teste verifica largura em 320, 390 e 1440 px, criação personalizada e recuperação após recarga.

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 480">
+<defs>
+<linearGradient id="gold"><stop stop-color="#ae5308"/><stop offset=".08" stop-color="#ffbd29"/><stop offset=".21" stop-color="#fff6a7"/><stop offset=".34" stop-color="#ffda54"/><stop offset=".58" stop-color="#ffa30e"/><stop offset=".79" stop-color="#d97005"/><stop offset=".93" stop-color="#ffcf39"/><stop offset="1" stop-color="#fff1a0"/></linearGradient>
+<linearGradient id="dark"><stop stop-color="#160f26"/><stop offset=".23" stop-color="#59407b"/><stop offset=".48" stop-color="#281947"/><stop offset=".85" stop-color="#10091e"/><stop offset="1" stop-color="#442766"/></linearGradient>
+<linearGradient id="star" x2=".3" y2="1"><stop stop-color="#fffed5"/><stop offset="1" stop-color="#ffbf16"/></linearGradient>
+<g id="ear"><path d="M185 112Q90 76 130 155Q150 192 222 211" fill="none" stroke="#ad5306" stroke-width="22"/><path d="M185 108Q90 72 130 151Q150 188 222 207" fill="none" stroke="url(#gold)" stroke-width="16"/></g>
+<path id="spark" d="M0-21Q2-2 14 0Q2 2 0 21Q-2 2-14 0Q-2-2 0-21" fill="#fff6b6"/>
+</defs>
+<ellipse cx="280" cy="447" rx="226" ry="30" fill="#100921" opacity=".6"/>
+<path fill="url(#dark)" d="M72 398h416v39a208 32 0 0 1-416 0z"/>
+<ellipse cx="280" cy="400" rx="208" ry="31" fill="#523183" stroke="url(#gold)" stroke-width="4"/>
+<ellipse cx="280" cy="394" rx="204" ry="30" fill="#37205b" stroke="#9863cf" stroke-width="2"/>
+<ellipse cx="280" cy="395" rx="135" ry="19" fill="#170c2c"/>
+<g fill="url(#gold)">
+<path d="M195 344h170l10 45q-90 20-190 0z" fill="url(#dark)" stroke="#110921" stroke-width="5"/>
+<rect x="229" y="357" width="102" height="31" rx="5"/>
+<path d="M248 245q34 78-36 82v14q68 12 136 0v-14q-70-4-36-82z"/>
+<rect x="246" y="263" width="68" height="15" rx="7"/>
+<use href="#ear"/><use href="#ear" transform="translate(560) scale(-1 1)"/>
+<path d="M161 74Q169 260 280 265Q391 260 399 74Z" stroke="#ffbc31" stroke-width="3"/>
+<path d="M187 98Q191 180 231 214Q206 158 214 99" fill="#fffad4" opacity=".55"/>
+<rect x="152" y="61" width="256" height="28" rx="14"/>
+<ellipse cx="280" cy="68" rx="125" ry="10" fill="#bc6004" stroke="#ffe988" stroke-width="5"/>
+<path d="M280 111l18 34 39 6-28 28 6 39-35-18-35 18 6-39-28-28 39-6Z" stroke="#c56a05" stroke-width="7" stroke-linejoin="round" fill="url(#star)"/>
+</g>
+<use href="#spark" x="199" y="76"/><use href="#spark" x="444" y="210"/><use href="#spark" x="98" y="265"/><use href="#spark" x="363" y="343"/>
+</svg>
