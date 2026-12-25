@@ -29,6 +29,12 @@ export default function Vote() {
   const [data, set] = useState<Ballot>();
   const [message, show] = useState("Abrindo convite…");
   const [busy, wait] = useState(false);
+  const [toast, notify] = useState<{ text: string; error?: boolean }>();
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => notify(undefined), toast.error ? 6000 : 3000);
+    return () => clearTimeout(timer);
+  }, [toast]);
   useEffect(() => {
     const token = location.hash.slice(1);
     let active = true;
@@ -89,6 +95,7 @@ export default function Vote() {
   ) {
     wait(true);
     show("");
+    notify(undefined);
     try {
       const changes = category
         ? { ...pending, [category]: candidate ?? null }
@@ -110,6 +117,14 @@ export default function Vote() {
         return;
       }
       set(result);
+      if (action === "save")
+        notify({
+          text: !category
+            ? "✅ Respostas salvas!"
+            : candidate === null
+              ? "✅ Pulo salvo!"
+              : "✅ Voto salvo!",
+        });
       show(
         action === "save"
           ? !category
@@ -122,6 +137,11 @@ export default function Vote() {
             : "Atualizado.",
       );
     } catch (e) {
+      if (action === "save")
+        notify({
+          text: "⚠️ Não foi salvo. Veja o aviso no topo.",
+          error: true,
+        });
       show(
         e instanceof TypeError
           ? "Sem conexão. Toque em Salvar para tentar de novo."
@@ -299,6 +319,19 @@ export default function Vote() {
         >
           Excluir premiação
         </button>
+      )}
+      {toast && (
+        <div
+          aria-hidden="true"
+          className={
+            "fixed left-4 right-4 bottom-6 z-20 mx-auto max-w-sm rounded-xl px-5 py-4 text-center text-lg font-extrabold shadow-2xl pointer-events-none " +
+            (toast.error
+              ? "bg-[#7a1f2b] text-white"
+              : "bg-[#f9ce72] text-[#151024]")
+          }
+        >
+          {toast.text}
+        </div>
       )}
     </main>
   );
