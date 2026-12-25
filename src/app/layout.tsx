@@ -31,6 +31,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </nav>
         </header>
         {children}
+        <footer className="text-center text-sm py-8 px-4 opacity-80">
+          Produção: Tiago Antônio
+        </footer>
       </body>
     </html>
   );
