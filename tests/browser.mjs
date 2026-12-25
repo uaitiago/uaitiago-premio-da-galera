@@ -15,9 +15,11 @@ try {
         ),
       );
     await check();
+    assert.doesNotMatch(await page.locator("body").textContent(), /18\+/);
     await page.locator(".card").last().click();
     await page.waitForLoadState("networkidle");
     await check();
+    assert.doesNotMatch(await page.locator("body").textContent(), /18\+/);
     await page.locator("input").first().fill("Teste");
     await page.locator("textarea").fill("Ana\nBia");
     await page.locator("input[type=datetime-local]").fill("2099-12-31T20:00");

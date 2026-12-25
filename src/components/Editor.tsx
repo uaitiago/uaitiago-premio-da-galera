@@ -107,7 +107,6 @@ export default function Editor({ initial }: { initial: number }) {
             {modes.map((m, i) => (
               <option key={m} value={i}>
                 {m}
-                {i === 2 ? " (18+)" : ""}
               </option>
             ))}
           </select>
@@ -170,7 +169,7 @@ export default function Editor({ initial }: { initial: number }) {
             items.length > 0 && (
               <details key={index} open={mode !== 4 || index === 4}>
                 <summary className="cursor-pointer gold py-5 font-bold">
-                  {modes[index]} {index === 2 && "(18+)"} • {items.length}
+                  {modes[index]} • {items.length}
                 </summary>
                 {items.map((item) => {
                   const checked = selected.some((c) => c.title === item.title);

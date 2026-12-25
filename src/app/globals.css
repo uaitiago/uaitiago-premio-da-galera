@@ -111,16 +111,11 @@ p {
   border-color: var(--accent);
   color: white;
 }
-.icon,
-small {
+.icon {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent);
   padding: 10px;
   border-radius: 14px;
-}
-small {
-  padding: 4px;
-  font-size: 12px;
 }
 h3 {
   font-weight: 800;

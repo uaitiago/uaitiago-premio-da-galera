@@ -82,9 +82,7 @@ export default function Home() {
                   </div>
                   <ArrowRight size={19} />
                 </div>
-                <h3>
-                  {mode} {i === 2 && <small>18+</small>}
-                </h3>
+                <h3>{mode}</h3>
                 <p>{descriptions[i]}</p>
               </Link>
             );

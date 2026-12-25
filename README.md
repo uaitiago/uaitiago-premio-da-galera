@@ -19,7 +19,7 @@ Proposta inicial: até 50 participantes por evento. Campanha de Réveillon: 31/1
 ## Modos
 - Família: perguntas leves para todas as idades.
 - Resenha: humor entre amigos.
-- Sem Filtro (18+): humor ácido sem exposição íntima ou discriminação.
+- Sem Filtro: humor ácido sem exposição íntima ou discriminação.
 - Retrospectiva 2026: especial de fim de ano.
 - Personalizado: misturar e criar perguntas.
 
@@ -51,7 +51,7 @@ Use Node.js 24 e npm. Execute `npm ci` e `npm run dev`. Abra http://localhost:30
 
 - `src/app` contém a página inicial, estilos, navegação e rota /criar.
 - `src/components/Editor.tsx` gerencia o formulário e um rascunho por perfil do navegador, salvo manualmente em localStorage. Use apelidos. Os dados ficam em texto claro e podem ser excluídos no editor. Alterações não salvas se perdem ao sair.
-- `src/lib/catalog.ts` contém 15 categorias por modo predefinido. Personalizado permite combinar os quatro e adicionar perguntas. Sem Filtro tem indicação etária, sem verificação de idade.
+- `src/lib/catalog.ts` contém 15 categorias por modo predefinido. Personalizado permite combinar os quatro e adicionar perguntas.
 - `src/lib/event.ts` valida a configuração local com 2 a 50 nomes distintos e horário de Brasília (UTC−3). O relógio local serve apenas ao rascunho.
 - `src/lib/supabase.ts` fornece uma fábrica de cliente ainda desconectada. Para integração futura, copie .env.example para .env.local e configure URL e chave publicável. Nunca exponha chaves administrativas. Antes de conectar, criar migrations, RLS e autorização no servidor conforme a seção Segurança. Convites, votação, apuração e cerimônia continuam pendentes.
 
