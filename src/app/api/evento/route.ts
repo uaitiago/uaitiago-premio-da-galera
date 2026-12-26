@@ -142,7 +142,16 @@ export async function POST(req: NextRequest) {
     if (result.error) return fail(result.error, result.status);
     const cookieToken = member && !result.event?.closed ? member : token;
     const sid = hash(cookieToken).slice(0, 24);
-    const response = json({ ...result, session: sid });
+    let progress;
+    if (result.event && result.event.slot === null && !result.event.closed) {
+      try {
+        const found = await recovery({ action: "progress", digest });
+        if (found.ok) progress = found;
+      } catch {
+        // O painel continua funcionando sem o contador.
+      }
+    }
+    const response = json({ ...result, progress, session: sid });
     if (body.action === "join" || body.action === "claim")
       response.cookies.set("award_" + sid, cookieToken, {
         httpOnly: true,

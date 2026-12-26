@@ -8,6 +8,14 @@ const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("code"), code: z.string().max(60) }),
   z.object({ action: z.literal("list"), password }),
   z.object({ action: z.literal("reset"), password, id: z.uuid() }),
+  z.object({ action: z.literal("view"), password, id: z.uuid() }),
+  z.object({ action: z.literal("delete"), password, id: z.uuid() }),
+  z.object({
+    action: z.literal("unpin"),
+    password,
+    id: z.uuid(),
+    slot: z.int().min(1).max(50),
+  }),
 ]);
 const hash = (value: string) =>
   createHash("sha256").update(value).digest("hex");
@@ -40,10 +48,19 @@ export async function POST(req: NextRequest) {
           Buffer.from(hash(body.password)),
           Buffer.from(hash(owner)),
         )
-      )
+      ) {
+        await new Promise((done) => setTimeout(done, 1500));
         return fail("Senha incorreta.", 403);
-      if (body.action === "list")
-        return json(await recovery({ action: "list" }));
+      }
+      if (body.action !== "reset") {
+        const data = await recovery({
+          action: body.action,
+          ...("id" in body ? { id: body.id } : {}),
+          ...("slot" in body ? { slot: body.slot } : {}),
+        });
+        if (data.ok === false) return fail("Não encontrado.", 404);
+        return json(data);
+      }
     }
     const organizer = randomBytes(32).toString("base64url");
     const result = await recovery(

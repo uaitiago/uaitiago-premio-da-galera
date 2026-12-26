@@ -15,6 +15,7 @@ async function local() {
     "20261225000300_event_actions.sql",
     "20261226000100_group_ballots.sql",
     "20261227000100_recovery.sql",
+    "20261228000100_admin.sql",
   ]) {
     if (
       (await db.query("select name from public.applied where name=$1", [name]))
@@ -70,7 +71,7 @@ type Outcome = {
   status?: number;
   error?: string;
   created?: boolean;
-  event?: { closed: boolean };
+  event?: { closed: boolean; slot?: number | null };
 };
 export async function perform(payload: object): Promise<Outcome> {
   if (process.env.AWARDS_LOCAL !== "1" && process.env.AWARDS_SERVER_KEY) {
@@ -93,7 +94,11 @@ export async function perform(payload: object): Promise<Outcome> {
 export type Recovery = {
   ok?: boolean;
   name?: string;
-  events?: { id: string; name: string; deadline: string }[];
+  events?: unknown[];
+  detail?: unknown;
+  total?: number;
+  done?: number;
+  started?: number;
 };
 export async function recovery(payload: object): Promise<Recovery> {
   if (process.env.AWARDS_LOCAL !== "1" && process.env.AWARDS_SERVER_KEY) {

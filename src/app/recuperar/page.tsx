@@ -1,13 +1,10 @@
 "use client";
 import { useState } from "react";
 
-type Event = { id: string; name: string; deadline: string };
 const field = "w-full rounded-lg bg-white text-black px-4 py-3";
 
 export default function Recover() {
   const [code, setCode] = useState("");
-  const [password, setPassword] = useState("");
-  const [events, setEvents] = useState<Event[]>();
   const [link, setLink] = useState<{ name: string; url: string }>();
   const [message, show] = useState("");
   const [busy, wait] = useState(false);
@@ -24,9 +21,7 @@ export default function Recover() {
       });
       const result = await response.json();
       if (!response.ok) throw Error(result.error);
-      if (result.events) setEvents(result.events);
-      else
-        setLink({
+      setLink({
           name: result.name,
           url: location.origin + "/votar#" + result.organizer,
         });
@@ -69,44 +64,6 @@ export default function Recover() {
           Gerar novo link
         </button>
       </section>
-      <details className="panel space-y-3">
-        <summary>Sou o dono do site</summary>
-        <label className="block">
-          Senha do dono
-          <input
-            type="password"
-            className={field}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </label>
-        <button
-          disabled={busy || !password}
-          onClick={() => send({ action: "list", password })}
-        >
-          Listar premiações
-        </button>
-        {events?.map((event) => (
-          <div
-            key={event.id}
-            className="flex justify-between items-center gap-3 border-t border-white/15 pt-3"
-          >
-            <span>
-              {event.name} (
-              {new Date(event.deadline).toLocaleDateString("pt-BR")})
-            </span>
-            <button
-              disabled={busy}
-              onClick={() => {
-                if (confirm("Gerar novo link? O antigo deixa de funcionar."))
-                  send({ action: "reset", password, id: event.id });
-              }}
-            >
-              Novo link
-            </button>
-          </div>
-        ))}
-      </details>
     </main>
   );
 }

@@ -21,6 +21,7 @@ export type Ballot = {
     candidate: number | null;
     skipped: boolean;
   }[];
+  progress?: { total: number; done: number; started: number };
   counts: { category_id: string; candidate: number; total: number }[];
 };
 export default function Vote() {
@@ -86,7 +87,7 @@ export default function Vote() {
         {message}
       </main>
     );
-  const { event, people, categories, counts, session } = data;
+  const { event, people, categories, counts, session, progress } = data;
   const person = (slot: number) => people.find((p) => p.slot === slot)?.name;
   async function send(
     action: string,
@@ -214,6 +215,18 @@ export default function Vote() {
             </p>
           ) : (
             <div className="panel space-y-4">
+              {progress && (
+                <p className="text-lg">
+                  <b className="gold">
+                    Faltam {progress.total - progress.done} de {progress.total}{" "}
+                    pessoas
+                  </b>
+                  <span className="block text-sm">
+                    {progress.done} terminaram • {progress.started} começaram e
+                    não terminaram. Toque em Atualizar para ver o número atual.
+                  </span>
+                </p>
+              )}
               <p>
                 A votação termina no horário marcado ou quando você decidir. Ao
                 encerrar, todos poderão ver os resultados e ninguém poderá mudar
