@@ -2,6 +2,7 @@
 import Invites, { type Links } from "./Invites";
 import { request } from "../lib/api";
 import { useState, useEffect } from "react";
+import { bruna } from "../lib/bruna";
 import { catalog, modes, type Category } from "../lib/catalog";
 import { suggestedDeadline, validate } from "../lib/event";
 const key = "premio:v1";
@@ -115,9 +116,13 @@ export default function Editor({
         <label className="block mt-5">
           Modo de jogo
           <select
-            value={mode}
+            value={mode === 4 && selected.length === bruna.length && bruna.every((item, i) => selected[i].title === item.title) ? 5 : mode}
             onChange={(e) => {
               const next = Number(e.target.value);
+              if (next === 5) {
+                update({ mode: 4, selected: bruna });
+                return;
+              }
               update({
                 mode: next,
                 selected: next === 4 ? selected : defaults(next),
@@ -129,6 +134,7 @@ export default function Editor({
                 {m}
               </option>
             ))}
+            <option value={5}>Zueira na casa da Bruna • 31 perguntas</option>
           </select>
         </label>
         <p>
@@ -150,8 +156,7 @@ export default function Editor({
       <section className="panel">
         <h2>Categorias ({selected.length}/100)</h2>
         <p className="mt-2">
-          Cada modo pronto tem 15 perguntas. Em Personalizado, misture as 60 do
-          catálogo e crie outras até completar 100.
+          Os quatro modos clássicos têm 15 perguntas cada. Em Personalizado, combine coleções e crie perguntas até completar 100.
         </p>
         {mode !== 4 && (
           <button className="mt-3" onClick={() => update({ mode: 4 })}>
@@ -165,7 +170,7 @@ export default function Editor({
               e.preventDefault();
               const item = { ...extra, title: extra.title.trim() };
               if (
-                [...catalog, ...custom].some(
+                [...catalog, ...bruna, ...custom].some(
                   (c) => c.title.toLowerCase() === item.title.toLowerCase(),
                 )
               )
@@ -194,13 +199,13 @@ export default function Editor({
             </button>
           </form>
         )}
-        {(mode === 4 ? [4, 0, 1, 2, 3] : [mode]).map((index) => {
-          const items = index === 4 ? custom : defaults(index);
+        {(mode === 4 ? [4, 5, 0, 1, 2, 3] : [mode]).map((index) => {
+          const items = index === 5 ? bruna : index === 4 ? custom : defaults(index);
           return (
             items.length > 0 && (
-              <details key={index} open={mode !== 4 || index === 4}>
+              <details key={index} open={mode !== 4 || index === 4 || (index === 5 && selected.some(c => bruna.some(b => b.title === c.title)))}>
                 <summary className="cursor-pointer gold py-5 font-bold">
-                  {modes[index]} • {items.length}
+                  {index === 5 ? "Zueira na casa da Bruna" : modes[index]} • {items.length}
                 </summary>
                 {items.map((item) => {
                   const checked = selected.some((c) => c.title === item.title);
