@@ -3,7 +3,7 @@ import Invites, { type Links } from "./Invites";
 import { request } from "../lib/api";
 import { useState, useEffect } from "react";
 import { catalog, modes, type Category } from "../lib/catalog";
-import { campaign, validate } from "../lib/event";
+import { suggestedDeadline, validate } from "../lib/event";
 const key = "premio:v1";
 const empty = { title: "", question: "", description: "", mode: 4 };
 function defaults(mode: number) {
@@ -22,7 +22,7 @@ export default function Editor({
   const [busy, setBusy] = useState(false);
   const [draft, set] = useState({
     name: "",
-    deadline: campaign,
+    deadline: "",
     people: "",
     mode: initial,
     selected: defaults(initial),
@@ -32,6 +32,7 @@ export default function Editor({
   const [saved, save] = useState<typeof draft | null>(null);
   const [message, notify] = useState("");
   useEffect(() => {
+    set((current) => ({ ...current, deadline: suggestedDeadline() }));
     try {
       save(JSON.parse(localStorage.getItem(key) || "null"));
     } catch {
@@ -77,7 +78,13 @@ export default function Editor({
       {saved && (
         <section className="panel space-y-3">
           <p>Rascunho salvo • {saved.name}</p>
-          <button onClick={() => update(saved)}>Carregar rascunho</button>{" "}
+          <button
+            onClick={() =>
+              update({ ...saved, deadline: suggestedDeadline(saved.deadline) })
+            }
+          >
+            Carregar rascunho
+          </button>{" "}
           <button
             onClick={() => {
               if (confirm("Excluir o rascunho salvo?")) store(null);
@@ -105,9 +112,6 @@ export default function Editor({
             onChange={(e) => update({ deadline: e.target.value })}
           />
         </label>
-        <button onClick={() => update({ deadline: campaign })}>
-          Réveillon • 31/12/2026 às 20h
-        </button>
         <label className="block mt-5">
           Modo de jogo
           <select
